@@ -1,8 +1,15 @@
 {
   "private": true,
-  "name": "dropin-template",
+  "name": "@dropins/greeting",
   "version": "1.0.1",
   "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./containers/Greeting": "./dist/containers/Greeting.js",
+    "./render": "./dist/render.js"
+  },
   "engines": {
     "node": "^20.0.0 || ^22.0.0"
   },
@@ -16,7 +23,7 @@
     "serve": "concurrently 'elsie serve' 'wait-on tcp:${PORT:=3002} && alive-server ./examples/html-host --port=3000 --watch=../../dist/reload'",
     "lint": "elsie lint --max-warnings=0",
     "test": "elsie test",
-    "build": "elsie build",
+    "build": "elsie build --config vite.config.mjs",
     "analyze": "ANALYZE=true elsie build",
     "changeset": "changeset",
     "version": "changeset version"

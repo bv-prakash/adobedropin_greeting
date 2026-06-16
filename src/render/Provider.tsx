@@ -1,48 +1,36 @@
 import { FunctionComponent } from 'preact';
 import { useState, useEffect } from 'preact/hooks';
-import { UIProvider } from '@adobe-commerce/elsie/components';
-import { Lang } from '@adobe-commerce/elsie/i18n';
+import { IntlProvider } from 'preact-i18n';
 import { events } from '@adobe-commerce/event-bus';
-import { deepmerge } from '@adobe-commerce/elsie/lib';
-import { config } from '@/dropin-name/api';
+import en_US from '../i18n/en_US.json' with { type: 'json' };
 
-import en_US from '../i18n/en_US.json';
+type Lang = 'en_US';
 
-// Langs
-const langDefinitions = {
-  default: en_US,
+const langDefinitions: Record<string, typeof en_US> = {
+  en_US,
 };
 
 interface ProviderProps {
   children?: any;
 }
 
-export const Provider: FunctionComponent<ProviderProps> = ({
-  children,
-}) => {
+export const Provider: FunctionComponent<ProviderProps> = ({ children }) => {
   const [lang, setLang] = useState<Lang>('en_US');
 
-  //   Events
   useEffect(() => {
     const localeEvent = events.on(
       'locale',
-      (locale: string) => {
-        setLang(locale as Lang);
-      },
+      (locale: string) => setLang(locale as Lang),
       { eager: true }
     );
-    return () => {
-      localeEvent?.off();
-    };
+    return () => { localeEvent?.off(); };
   }, []);
 
-  const userLangDefinitions = config.getConfig()?.langDefinitions;
-
-  const definitions = deepmerge(langDefinitions, userLangDefinitions ?? {});
+  const definition = langDefinitions[lang] ?? en_US;
 
   return (
-    <UIProvider lang={lang} langDefinitions={definitions}>
+    <IntlProvider definition={definition}>
       {children}
-    </UIProvider>
+    </IntlProvider>
   );
 };
